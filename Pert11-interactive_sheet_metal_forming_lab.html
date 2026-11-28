@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive Sheet Metal Forming Laboratory</title>
+<style>
+:root{--orange:#f97316;--orange2:#ea580c;--yellow:#facc15;--red:#dc2626;--ink:#252525;--muted:#6b7280;--paper:#fffdf7;--line:#f1d5b5;--soft:#fff2df;--shadow:0 12px 32px rgba(124,45,18,.10)}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#fff7e8,#fff 52%,#fff0e8);color:var(--ink);font:14px/1.55 Inter,Arial,sans-serif}
+header{background:linear-gradient(110deg,#ea580c,#f97316 55%,#facc15);color:white;padding:22px clamp(16px,4vw,48px);box-shadow:var(--shadow)}
+header .top{display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap}h1{margin:0;font-size:clamp(22px,3vw,34px);line-height:1.15}header p{margin:7px 0 0;max-width:850px;color:#fff8e7}
+.pill{border:1px solid #ffffff80;border-radius:999px;padding:7px 12px;font-weight:700;background:#ffffff20}
+main{max-width:1500px;margin:22px auto;padding:0 18px 50px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px}
+.panel,.card{background:white;border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}
+.sidebar{padding:16px;height:max-content;position:sticky;top:12px}
+.profile{padding:14px;background:var(--soft);border-radius:13px;margin-bottom:14px}.profile h3{margin:0 0 10px;color:#9a3412}
+label{display:block;font-weight:700;font-size:12px;margin:9px 0 4px;color:#713f12}
+input,select,textarea{width:100%;padding:10px 11px;border:1px solid #e7c7a6;border-radius:9px;background:#fffefa;color:#292524;font:inherit;outline:none}
+input:focus,select:focus{border-color:var(--orange);box-shadow:0 0 0 3px #fb923c25}
+select{cursor:pointer}.module-list{display:grid;gap:7px;margin-top:10px}
+.module-btn{border:1px solid #f3d2b3;background:#fffaf2;border-radius:10px;padding:10px;text-align:left;cursor:pointer;font-weight:700;color:#7c2d12}
+.module-btn.active{background:linear-gradient(90deg,#ffedd5,#fef3c7);border-color:var(--orange);box-shadow:inset 4px 0 var(--orange)}
+.module-btn small{display:block;font-weight:500;color:var(--muted)}
+.content{min-width:0;display:grid;gap:16px}
+.card{padding:18px}.case-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.kicker{color:#c2410c;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+h2{margin:4px 0 8px;font-size:22px}h3{margin:0 0 10px;font-size:16px}
+.story{background:#fff7ed;border-left:4px solid var(--orange);padding:13px 15px;border-radius:8px;margin:12px 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+button{border:0;border-radius:10px;padding:10px 14px;font-weight:800;cursor:pointer;transition:.15s}
+button:hover{transform:translateY(-1px);filter:brightness(.98)}
+.primary{background:linear-gradient(100deg,var(--orange2),var(--orange));color:white}.secondary{background:#ffedd5;color:#9a3412;border:1px solid #fed7aa}.danger{background:#fee2e2;color:#991b1b}.dark{background:#292524;color:white}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.input-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.field{background:#fffdfa;border:1px solid #f5dfc8;padding:9px;border-radius:11px}
+.field label{margin-top:0}.field input,.field select{padding:8px}
+.muted{color:var(--muted)}.small{font-size:12px}.metric{background:linear-gradient(135deg,#fff7ed,#fffbeb);padding:13px;border:1px solid #fed7aa;border-radius:12px}
+.metric strong{display:block;font-size:22px;color:#c2410c}.metric span{font-size:11px;color:#78716c}
+.step{border:1px solid #f2d6bd;border-radius:11px;padding:12px;margin:8px 0;background:#fffdfa}
+.step b{color:#9a3412}.formula{font-family:Cambria,Georgia,serif;background:#292524;color:#ffedd5;padding:9px 12px;border-radius:8px;display:block;margin:7px 0;overflow-x:auto}
+#simCanvas{width:100%;height:330px;border-radius:13px;background:linear-gradient(#fffaf0,#fff);border:1px solid #f4d2ad;display:block}
+.sim-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.sim-controls input{max-width:170px}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#57534e;margin-top:8px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+table{border-collapse:collapse;width:100%;font-size:12px}th,td{padding:9px;border-bottom:1px solid #f1e2d3;text-align:left}th{background:#fff1df;color:#7c2d12}
+canvas.chart{width:100%;height:220px;border:1px solid #f2d6bd;border-radius:11px;background:#fffdfa}
+.notice{padding:11px 13px;border-radius:10px;background:#fff7ed;color:#7c2d12;border:1px solid #fed7aa}
+footer{text-align:center;color:#78716c;padding:20px;font-size:12px}
+@media(max-width:950px){main{grid-template-columns:1fr}.sidebar{position:static}.input-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.grid2,.grid3,.input-grid{grid-template-columns:1fr}.card{padding:13px}#simCanvas{height:270px}}
+@media print{body{background:white}header,.sidebar,.actions,.sim-controls,.no-print{display:none!important}main{display:block;margin:0;padding:0}.card{box-shadow:none;break-inside:avoid;border:1px solid #ddd;margin-bottom:10px}#simCanvas{height:230px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="pill">MEDIA PEMBELAJARAN INTERAKTIF • 50 ENGINEERING CASES</div><h1>Interactive Sheet Metal Forming Laboratory</h1><p>Laboratorium virtual untuk memahami input proses, persamaan, tahapan pengolahan data, hasil numerik, interpretasi, dan animasi pembentukan lembaran logam.</p></div><div class="pill">ORANGE • YELLOW • RED</div></div></header>
+<main>
+<aside class="panel sidebar">
+ <div class="profile"><h3>Identitas Mahasiswa</h3>
+  <label for="nim">NIM</label><input id="nim" placeholder="Masukkan NIM">
+  <label for="nama">Nama Mahasiswa</label><input id="nama" placeholder="Masukkan nama lengkap">
+  <label for="jurusan">Jurusan / Program Studi</label><input id="jurusan" placeholder="Masukkan jurusan">
+ </div>
+ <label for="caseSelect">Pilih studi kasus</label><select id="caseSelect"></select>
+ <div class="module-list" id="moduleList"></div>
+ <div class="notice small" style="margin-top:14px">Isi identitas dan parameter, lalu tekan <b>Olah Data</b>. Laporan PDF akan menggunakan nama file berdasarkan NIM, nama, dan jurusan.</div>
+ <div class="actions"><button class="primary" style="width:100%" onclick="exportPDF()">Export Laporan PDF</button><button class="secondary" style="width:100%" onclick="resetInputs()">Reset Input Kasus</button></div>
+</aside>
+<section class="content">
+ <section class="card" id="reportHeader">
+  <div class="case-head"><div><div class="kicker" id="moduleKicker">MODUL 1</div><h2 id="caseTitle">Studi Kasus</h2></div><div class="pill" style="background:#fff1df;color:#9a3412;border-color:#fed7aa" id="caseCode">CASE 01</div></div>
+  <div class="story" id="story"></div>
+  <div class="small muted" id="objective"></div>
+ </section>
+ <section class="card">
+  <h3>1. Input data dan parameter proses</h3>
+  <div class="muted small">Nilai awal disediakan sebagai dataset latihan. Mahasiswa dapat mengganti seluruh input untuk menguji pengaruh parameter.</div>
+  <div class="input-grid" id="inputGrid"></div>
+  <div class="actions"><button class="primary" onclick="calculate()">Olah Data & Jalankan Simulator</button><button class="secondary" onclick="playTone('click')">Uji Suara</button></div>
+ </section>
+ <section class="card">
+  <h3>2. Simulator proses pembentukan</h3>
+  <canvas id="simCanvas" width="1000" height="380"></canvas>
+  <div class="sim-controls"><button class="primary" onclick="playAnimation()">▶ Putar simulasi</button><button class="secondary" onclick="pauseAnimation()">Ⅱ Jeda</button><button class="secondary" onclick="resetAnimation()">↺ Ulangi</button><button class="secondary" onclick="recordSimulation()">● Rekam video</button><label style="margin:0 0 0 8px">Kecepatan</label><input id="speed" type="range" min="0.5" max="2.5" step="0.1" value="1"></div>
+  <div class="legend"><span><i class="dot" style="background:#f97316"></i>Punch / tool</span><span><i class="dot" style="background:#64748b"></i>Die / fixture</span><span><i class="dot" style="background:#facc15"></i>Benda kerja</span><span><i class="dot" style="background:#dc2626"></i>Zona deformasi / kontak</span></div>
+  <div class="small muted" id="simCaption">Animasi skematik model matematis; bukan hasil FEA atau rekaman uji fisik.</div>
+ </section>
+ <section class="card">
+  <h3>3. Tahapan pengolahan data</h3><div id="steps"><div class="muted">Jalankan pengolahan data untuk menampilkan tahapan perhitungan.</div></div>
+ </section>
+ <section class="card">
+  <h3>4. Hasil pengolahan data</h3><div class="grid3" id="metrics"><div class="muted">Belum ada hasil perhitungan.</div></div>
+  <div style="margin-top:14px"><canvas id="chart" class="chart" width="1000" height="260"></canvas></div>
+  <div id="resultTable" style="margin-top:12px"></div>
+ </section>
+ <section class="card">
+  <h3>5. Interpretasi teknik dan evaluasi</h3><div id="interpretation" class="notice">Interpretasi akan muncul setelah data diolah.</div>
+  <div style="margin-top:12px"><b>Pertanyaan refleksi</b><p id="reflection" class="muted">-</p></div>
+ </section>
+ <section class="card">
+  <h3>6. Catatan validitas model dan standar</h3><div id="standardInfo" class="small"></div>
+ </section>
+ <section class="card">
+  <h3>7. Identitas dan rekam hasil</h3><div id="studentSummary" class="small muted">Identitas mahasiswa akan dicantumkan pada laporan.</div>
+  <div class="small muted">Catatan: PDF dibuat dari tampilan laporan melalui pustaka jsPDF/html2canvas (memerlukan koneksi internet). Jika pustaka tidak tersedia, gunakan dialog cetak browser dan pilih “Save as PDF”.</div>
+ </section>
+</section>
+</main><footer>Interactive Sheet Metal Forming Laboratory • Educational engineering model • Verify all production parameters against actual material certificates, machine manuals, and applicable standards.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+const modules=[
+ {name:"Temperature Effects",desc:"Hot, warm, and cold working",standard:"ASTM E8/E8M untuk data tarik material; ASTM E21 untuk pengujian tarik temperatur tinggi; ISO 6892-2 untuk pengujian tarik pada temperatur tinggi."},
+ {name:"Friction & Lubrication",desc:"Friction and lubricant in forming",standard:"ASTM D3028 dapat digunakan untuk evaluasi karakteristik gesek tertentu; ASTM G99 bukan standar khusus sheet forming. Pemilihan metode tribologi harus sesuai pasangan material, tekanan kontak, kecepatan, dan pelumas."},
+ {name:"Shearing & Blanking",desc:"Clearance, cutting force, burr and energy",standard:"ASTM E8/E8M untuk sifat tarik bahan; ISO 7438 bukan standar shearing. Clearance dan kualitas burr perlu ditetapkan melalui spesifikasi proses dan validasi eksperimental."},
+ {name:"Bending",desc:"Springback, tooling and die design",standard:"ASTM E290 dan ISO 7438 untuk bend testing material; ASTM E8/E8M untuk sifat tarik input; ASME Section IX hanya relevan untuk guided bend test kualifikasi pengelasan, bukan standar umum press-brake bending."},
+ {name:"Deep Drawing",desc:"Drawing ratio, blank-holder force and defects",standard:"ISO 12004-2 untuk forming-limit curve; ASTM E8/E8M untuk sifat tarik; validasi deep drawing memerlukan geometri tooling dan uji proses aktual."}
+];
+const cases=[];
+const caseSeeds=[
+ ["Pelat baja diproses pada temperatur berbeda untuk melihat perubahan tegangan alir.", "Pengaruh temperatur terhadap gaya pembentukan", "Bandingkan tren gaya pembentukan saat temperatur meningkat."],
+ ["Operator membandingkan cold working dan warm working pada material yang sama.", "Perbandingan temperatur proses", "Jelaskan kompromi antara gaya, oksidasi, dan sifat akhir."],
+ ["Proses hot forming diuji dengan variasi laju regangan.", "Pengaruh strain rate", "Evaluasi sensitivitas tegangan alir terhadap laju regangan."],
+ ["Komponen aluminium dipanaskan sebelum pembentukan untuk menurunkan beban mesin.", "Estimasi tegangan alir termal", "Apakah penurunan gaya sebanding dengan penurunan tegangan alir?"],
+ ["Baja lembaran mengalami deformasi plastis pada beberapa tingkat regangan.", "Kurva tegangan alir", "Jelaskan kontribusi pengerasan regangan."],
+ ["Material mengalami temperatur tinggi dan laju regangan yang berubah.", "Model Johnson–Cook", "Periksa sensitivitas model terhadap temperatur dan laju regangan."],
+ ["Tim produksi menentukan temperatur proses agar gaya berada di bawah kapasitas mesin.", "Batas temperatur operasi", "Tentukan temperatur yang memenuhi batas gaya."],
+ ["Dua material dengan parameter termal berbeda dibandingkan.", "Komparasi material", "Identifikasi material dengan kebutuhan gaya lebih rendah."],
+ ["Proses pembentukan dievaluasi terhadap panas dan energi deformasi.", "Estimasi energi deformasi", "Diskusikan keterbatasan estimasi energi sederhana."],
+ ["Insinyur menentukan jendela operasi temperatur dan laju regangan.", "Jendela proses", "Pilih kombinasi parameter yang aman dan produktif."],
+ ["Pelumasan dievaluasi pada proses pembentukan dengan variasi koefisien gesek.", "Pengaruh koefisien gesek", "Jelaskan dampak gesekan terhadap gaya kontak."],
+ ["Dua pelumas dibandingkan pada tekanan normal yang sama.", "Komparasi pelumas", "Pilih pelumas berdasarkan gaya gesek dan batas aplikasinya."],
+ ["Kecepatan sliding dinaikkan untuk mengevaluasi daya gesek.", "Pengaruh kecepatan sliding", "Jelaskan hubungan gaya gesek, kecepatan, dan daya."],
+ ["Tekanan kontak berubah sepanjang permukaan tooling.", "Pengaruh tekanan kontak", "Identifikasi kondisi yang meningkatkan gaya gesek."],
+ ["Pelumas mengalami penurunan efektivitas selama siklus produksi.", "Degradasi pelumasan", "Diskusikan risiko galling dan keausan."],
+ ["Permukaan die dengan kekasaran berbeda diuji secara komparatif.", "Pengaruh kondisi permukaan", "Mengapa koefisien gesek tidak hanya ditentukan material pelumas?"],
+ ["Proses drawing memakai pelumas dengan viskositas berbeda.", "Pemilihan pelumas", "Jelaskan dampak pelumas terhadap cacat dan kebersihan produk."],
+ ["Gaya gesek diintegrasikan sepanjang lintasan sliding.", "Kerja gesek", "Interpretasikan energi yang hilang akibat gesekan."],
+ ["Sistem pelumasan dievaluasi terhadap beban dan kecepatan.", "Peta parameter tribologi", "Tentukan kombinasi operasi yang paling rendah gaya gesek."],
+ ["Insinyur membandingkan proses kering dan terlumasi.", "Dry vs lubricated forming", "Apa konsekuensi proses kering terhadap tool life?"],
+ ["Punch memotong lembaran baja dengan variasi clearance.", "Clearance dan gaya potong", "Tentukan clearance satu sisi dan gaya potong."],
+ ["Proses blanking komponen lingkaran dievaluasi.", "Blanking lingkaran", "Hitung panjang potong dan gaya blanking."],
+ ["Punching lubang pada pelat aluminium dilakukan dengan diameter berbeda.", "Punching dan ukuran lubang", "Bedakan ukuran punch dan die."],
+ ["Kualitas burr dianalisis terhadap clearance.", "Prediksi kualitas tepi", "Mengapa clearance terlalu kecil atau besar dapat meningkatkan burr?"],
+ ["Ketebalan lembaran berubah pada gaya potong yang sama.", "Pengaruh ketebalan", "Jelaskan pengaruh ketebalan terhadap gaya geser."],
+ ["Material dengan kekuatan geser berbeda dibandingkan.", "Pengaruh material", "Pilih material dengan kebutuhan gaya potong paling rendah."],
+ ["Energi pemotongan dihitung dari kurva gaya–perpindahan.", "Energi shearing", "Interpretasikan luas di bawah kurva gaya-perpindahan."],
+ ["Die progressive digunakan untuk membuat komponen berulang.", "Perancangan progressive die", "Identifikasi trade-off produktivitas dan kompleksitas tooling."],
+ ["Tepi hasil potong diperiksa pada beberapa kombinasi parameter.", "Evaluasi cut-edge", "Hubungkan rollover, burnish, fracture, dan burr."],
+ ["Kapasitas mesin diperiksa sebelum proses produksi.", "Pemilihan kapasitas mesin", "Apakah gaya desain memiliki margin yang cukup?"],
+ ["Pelat baja dibengkokkan menggunakan V-die dengan variasi bukaan.", "Gaya V-bending", "Analisis pengaruh bukaan die terhadap gaya."],
+ ["Sudut akhir komponen menyimpang akibat springback.", "Kompensasi springback", "Hitung sudut overbend yang diperlukan."],
+ ["Radius dalam dan ketebalan diubah untuk menentukan bendability.", "Radius tekuk minimum", "Jelaskan hubungan radius minimum dan risiko retak."],
+ ["K-factor dipakai untuk menghitung posisi sumbu netral.", "Neutral axis dan K-factor", "Apa dampak K-factor terhadap bend allowance?"],
+ ["Material baja dan aluminium dibandingkan pada geometri sama.", "Perbandingan material bending", "Bandingkan gaya, springback, dan kelayakan radius."],
+ ["Metode air bending dan bottoming dibandingkan.", "Metode bending", "Jelaskan pengaruh metode terhadap gaya dan akurasi."],
+ ["Panjang garis tekuk dinaikkan untuk memeriksa kapasitas press brake.", "Skalasi gaya bending", "Bagaimana gaya berubah terhadap panjang tekuk?"],
+ ["Bend allowance dan bend deduction dihitung untuk blank development.", "Flat pattern development", "Jelaskan pentingnya posisi sumbu netral."],
+ ["Parameter tooling dievaluasi untuk mengurangi springback.", "Optimasi tooling", "Pilih kombinasi radius punch dan bukaan die yang masuk akal."],
+ ["Sistem angle control mengoreksi sudut tekuk secara adaptif.", "Closed-loop bending", "Apa manfaat umpan balik sensor terhadap variasi material?"],
+ ["Blank bundar ditarik menjadi cup menggunakan punch dan die.", "Drawing ratio", "Evaluasi apakah rasio drawing awal masih dalam rentang praktis."],
+ ["Blank-holder force diubah untuk mencegah wrinkling.", "Blank-holder force", "Apa akibat gaya penahan terlalu rendah atau terlalu tinggi?"],
+ ["Gaya punch dihitung berdasarkan tegangan rata-rata dan luas penampang efektif.", "Estimasi punch force", "Diskusikan asumsi model gaya sederhana."],
+ ["Diameter blank dan punch diubah untuk mengukur drawing ratio.", "Geometri deep drawing", "Tentukan rasio drawing dan diameter cup."],
+ ["Ketebalan lembaran berubah selama proses drawing.", "Thinning dan distribusi ketebalan", "Identifikasi area yang berpotensi mengalami penipisan."],
+ ["Koefisien gesek pada punch dan die memengaruhi proses drawing.", "Gesekan deep drawing", "Jelaskan kaitan gesekan dengan tearing dan kebutuhan gaya."],
+ ["Material berbeda dibandingkan berdasarkan limiting drawing ratio.", "Material dan drawability", "Material mana yang lebih mudah ditarik berdasarkan data asumsi?"],
+ ["Radius die diubah untuk mengevaluasi risiko kerutan dan robekan.", "Pengaruh radius die", "Mengapa radius terlalu kecil dapat meningkatkan konsentrasi regangan?"],
+ ["Proses drawing dianalisis terhadap gaya punch sepanjang stroke.", "Kurva gaya–stroke", "Interpretasikan lokasi gaya puncak."],
+ ["Jendela proses ditentukan berdasarkan drawing ratio dan blank-holder force.", "Optimasi parameter deep drawing", "Pilih parameter yang menekan risiko wrinkling dan tearing."]
+];
+const fieldSets=[
+ [{k:"temperature",l:"Temperatur proses (°C)",v:25,min:20,max:900,step:5},{k:"Tref",l:"Temperatur referensi (°C)",v:20,min:20,max:25,step:1},{k:"strain",l:"Regangan plastis",v:.18,min:.01,max:1,step:.01},{k:"rate",l:"Laju regangan (s⁻¹)",v:1,min:.001,max:100,step:.1},{k:"A",l:"Parameter A (MPa)",v:180,min:50,max:500,step:1},{k:"B",l:"Parameter B (MPa)",v:300,min:10,max:800,step:1},{k:"n",l:"Eksponen n",v:.35,min:.05,max:1,step:.01},{k:"C",l:"Parameter C",v:.02,min:0,max:.2,step:.001},{k:"m",l:"Eksponen termal m",v:1,min:.2,max:2,step:.05},{k:"Tmelting",l:"Temperatur lebur (°C)",v:660,min:100,max:1600,step:10},{k:"area",l:"Luas efektif (mm²)",v:120,min:10,max:1000,step:5}],
+ [{k:"mu",l:"Koefisien gesek μ",v:.12,min:.01,max:.6,step:.01},{k:"normal",l:"Gaya normal (N)",v:12000,min:100,max:100000,step:100},{k:"velocity",l:"Kecepatan sliding (m/s)",v:.08,min:.001,max:2,step:.01},{k:"distance",l:"Jarak sliding (mm)",v:120,min:1,max:1000,step:1},{k:"pressure",l:"Tekanan kontak (MPa)",v:8,min:.1,max:100,step:.1},{k:"area",l:"Luas kontak (mm²)",v:1500,min:10,max:10000,step:10},{k:"temp",l:"Temperatur kontak (°C)",v:30,min:20,max:300,step:1},{k:"lubricant",l:"Faktor efektivitas pelumas",v:1,min:.1,max:1.5,step:.05}],
+ [{k:"thickness",l:"Ketebalan t (mm)",v:2,min:.2,max:10,step:.1},{k:"length",l:"Panjang potong L (mm)",v:100,min:5,max:1000,step:1},{k:"shear",l:"Kekuatan geser τs (MPa)",v:280,min:50,max:800,step:5},{k:"clearance",l:"Clearance satu sisi (mm)",v:.1,min:.01,max:1,step:.01},{k:"diameter",l:"Diameter potong (mm)",v:30,min:1,max:200,step:1},{k:"K",l:"Faktor koreksi gaya",v:1.2,min:1,max:1.8,step:.05},{k:"stroke",l:"Stroke pemotongan (mm)",v:2,min:.1,max:10,step:.1},{k:"burr",l:"Burr terukur (mm)",v:.08,min:0,max:1,step:.01}],
+ [{k:"UTS",l:"UTS (MPa)",v:450,min:80,max:1200,step:5},{k:"length",l:"Panjang tekuk L (mm)",v:500,min:20,max:2000,step:5},{k:"thickness",l:"Ketebalan t (mm)",v:2,min:.3,max:12,step:.1},{k:"opening",l:"Bukaan V-die W (mm)",v:16,min:4,max:100,step:1},{k:"Kp",l:"Konstanta proses Kp",v:1.33,min:.5,max:3,step:.01},{k:"Ri",l:"Radius dalam Ri (mm)",v:3,min:.2,max:30,step:.1},{k:"Kf",l:"K-factor",v:.33,min:.2,max:.5,step:.01},{k:"angle",l:"Sudut bukaan target α (°)",v:90,min:30,max:150,step:1},{k:"Ks",l:"Springback factor Ks",v:.96,min:.7,max:1,step:.001},{k:"c",l:"Faktor radius material c",v:1.5,min:.3,max:8,step:.1}],
+ [{k:"blank",l:"Diameter blank Db (mm)",v:100,min:20,max:500,step:1},{k:"punch",l:"Diameter punch Dp (mm)",v:50,min:10,max:300,step:1},{k:"thickness",l:"Ketebalan t (mm)",v:1,min:.2,max:8,step:.1},{k:"UTS",l:"UTS (MPa)",v:300,min:80,max:1000,step:5},{k:"yield",l:"Yield strength (MPa)",v:180,min:40,max:800,step:5},{k:"BHF",l:"Blank-holder force (N)",v:5000,min:100,max:50000,step:100},{k:"mu",l:"Koefisien gesek μ",v:.1,min:.01,max:.5,step:.01},{k:"radius",l:"Radius die Rd (mm)",v:6,min:1,max:40,step:.5}]
+];
+const units={temperature:"°C",Tref:"°C",strain:"",rate:"s⁻¹",A:"MPa",B:"MPa",n:"",C:"",m:"",Tmelting:"°C",area:"mm²",mu:"",normal:"N",velocity:"m/s",distance:"mm",pressure:"MPa",temp:"°C",lubricant:"",thickness:"mm",length:"mm",shear:"MPa",clearance:"mm",diameter:"mm",K:"",stroke:"mm",burr:"mm",UTS:"MPa",opening:"mm",Kp:"",Ri:"mm",Kf:"",angle:"°",Ks:"",c:"",blank:"mm",punch:"mm",yield:"MPa",BHF:"N",radius:"mm"};
+let activeModule=0,activeCase=0,lastResult=null,animFrame=null,animProgress=0,animating=false;
+function createCases(){for(let m=0;m<5;m++)for(let j=0;j<10;j++){let idx=m*10+j;let fs=fieldSets[m].map(x=>({...x}));fs.forEach((f,i)=>{let factor=1+(j-4.5)*.045;if(['temperature','Tref','strain','rate','A','B','C','temperature','normal','velocity','distance','pressure','area','thickness','length','shear','clearance','diameter','stroke','burr','UTS','opening','Ri','Kp','angle','Ks','c','blank','punch','yield','BHF','radius'].includes(f.k)){f.v=Number((f.v*factor).toFixed(f.step<1?3:2));f.v=Math.min(f.max,Math.max(f.min,f.v));}});cases.push({id:idx+1,module:m,title:caseSeeds[idx][1],story:caseSeeds[idx][0],objective:caseSeeds[idx][2],fields:fs,reflection:caseSeeds[idx][2]});}}
+function renderModules(){let el=document.getElementById('moduleList');el.innerHTML='';modules.forEach((m,i)=>{let b=document.createElement('button');b.className='module-btn'+(i===activeModule?' active':'');b.innerHTML=`${i+1}. ${m.name}<small>${i*10+1}–${i*10+10} • ${m.desc}</small>`;b.onclick=()=>{activeModule=i;activeCase=i*10;renderAll()};el.appendChild(b)})}
+function renderSelect(){let s=document.getElementById('caseSelect');s.innerHTML='';cases.forEach(c=>{let o=document.createElement('option');o.value=c.id-1;o.textContent=`${String(c.id).padStart(2,'0')} | ${c.title}`;s.appendChild(o)});s.value=activeCase;s.onchange=()=>{activeCase=+s.value;activeModule=cases[activeCase].module;renderAll()}}
+function renderAll(){renderModules();renderSelect();let c=cases[activeCase];document.getElementById('moduleKicker').textContent=`MODUL ${c.module+1} • ${modules[c.module].name.toUpperCase()}`;document.getElementById('caseTitle').textContent=c.title;document.getElementById('caseCode').textContent=`CASE ${String(c.id).padStart(2,'0')} / 50`;document.getElementById('story').textContent=c.story;document.getElementById('objective').textContent='Tujuan pembelajaran: '+c.objective;let g=document.getElementById('inputGrid');g.innerHTML='';c.fields.forEach(f=>{let div=document.createElement('div');div.className='field';div.innerHTML=`<label for="f_${f.k}">${f.l}</label><input id="f_${f.k}" type="number" value="${f.v}" min="${f.min}" max="${f.max}" step="${f.step}">`;g.appendChild(div)});document.getElementById('steps').innerHTML='<div class="muted">Input siap. Tekan “Olah Data & Jalankan Simulator” untuk memproses kasus.</div>';document.getElementById('metrics').innerHTML='<div class="muted">Belum ada hasil perhitungan.</div>';document.getElementById('resultTable').innerHTML='';document.getElementById('interpretation').textContent='Interpretasi akan muncul setelah data diolah.';document.getElementById('reflection').textContent=c.reflection;document.getElementById('standardInfo').textContent=modules[c.module].standard;document.getElementById('studentSummary').textContent=studentLine();lastResult=null;resetAnimation();drawChart([])}
+function values(){let o={};cases[activeCase].fields.forEach(f=>{let el=document.getElementById('f_'+f.k);o[f.k]=el?Number(el.value):f.v});return o}
+function num(x,d=2){return Number(x).toLocaleString('id-ID',{maximumFractionDigits:d,minimumFractionDigits:0})}
+function calculate(){let c=cases[activeCase],v=values();let steps=[],metrics=[],rows=[],interpret='';let add=(name,formula,sub,result)=>steps.push({name,formula,sub,result});
+if(c.module===0){let T=v.temperature+273.15,T0=v.Tref+273.15,Tm=v.Tmelting+273.15,eps=Math.max(v.strain,1e-6),rate=Math.max(v.rate,1e-6);let thermal=Math.max(0,Math.min(1,(T-T0)/(Tm-T0)));let rateTerm=1+v.C*Math.log(rate);let flow=(v.A+v.B*Math.pow(eps,v.n))*rateTerm*(1-Math.pow(thermal,v.m));let force=flow*v.area;add('Temperatur homolog','T* = (T − Tref)/(Tm − Tref)',`${num(thermal,4)} = (${v.temperature}−${v.Tref})/(${v.Tmelting}−${v.Tref})`,'T* = '+num(thermal,4));add('Tegangan alir Johnson–Cook (bentuk sederhana)','σ = (A + B εⁿ)[1 + C ln(ε̇/ε̇₀)] [1 − (T*)ᵐ]',`σ = (${v.A}+${v.B}×${num(eps,3)}^${v.n})[1+${v.C} ln(${rate}/1)][1−${num(thermal,4)}^${v.m}]`,'σ = '+num(flow)+' MPa');add('Estimasi gaya pembentukan','F = σ A','F = '+num(flow)+' × '+num(v.area),'F = '+num(force/1000)+' kN');metrics=[['Tegangan alir',num(flow)+' MPa'],['Gaya estimasi',num(force/1000)+' kN'],['Temperatur homolog',num(thermal,3)]];rows=[['Parameter','Nilai'],['Tegangan alir',num(flow)+' MPa'],['Gaya',num(force/1000)+' kN'],['Temperatur homolog',num(thermal,4)]];interpret=thermal>.6?'Temperatur homolog tinggi pada asumsi model ini menurunkan tegangan alir secara nyata. Pastikan oksidasi, grain growth, dan batas temperatur material diperiksa.': 'Pada rentang input ini, kontribusi termal masih terbatas/moderat. Kenaikan regangan dan laju regangan dapat menaikkan tegangan alir.';lastResult={bars:[v.temperature,flow,force/1000],labels:['T (°C)','σ (MPa)','F (kN)'],kind:'temp'};}
+if(c.module===1){let muEff=v.mu/Math.max(v.lubricant,.1),fr=muEff*v.normal,power=fr*v.velocity,work=fr*(v.distance/1000),p=v.pressure*v.area;add('Gaya gesek Coulomb','Ff = μeff N',`Ff = ${num(muEff,3)} × ${num(v.normal)}`,'Ff = '+num(fr)+' N');add('Tekanan normal konsisten','N = p A',`N cek = ${v.pressure} × ${v.area}`,'N cek = '+num(p)+' N');add('Daya gesek','P = Ff v',`P = ${num(fr)} × ${v.velocity}`,'P = '+num(power)+' W');add('Kerja gesek','Wf = Ff s',`Wf = ${num(fr)} × ${v.distance/1000}`,'Wf = '+num(work)+' J');metrics=[['Gaya gesek',num(fr)+' N'],['Daya gesek',num(power)+' W'],['Kerja gesek',num(work)+' J']];rows=[['Output','Hasil'],['μ efektif',num(muEff,3)],['Gaya gesek',num(fr)+' N'],['Daya gesek',num(power)+' W'],['Kerja gesek',num(work)+' J'],['Gaya normal dari pA',num(p)+' N']];interpret=muEff>.2?'Koefisien gesek efektif relatif tinggi; evaluasi pelumasan, kekasaran, tekanan kontak, dan risiko galling.':'Gaya gesek relatif rendah pada asumsi Coulomb. Model ini belum menangkap perubahan μ akibat temperatur, tekanan, kecepatan, dan kondisi film pelumas.';lastResult={bars:[muEff,fr,power],labels:['μ efektif','F gesek (N)','Daya (W)'],kind:'friction'};}
+if(c.module===2){let L=v.length;if(v.diameter>0)L=Math.max(L,Math.PI*v.diameter);let clearancePct=100*v.clearance/v.thickness,Fs=L*v.thickness*v.shear,Fd=Fs*v.K,energy=Fd*(v.stroke/1000),burrRatio=v.burr/v.thickness;add('Panjang potong','L = πD (untuk profil lingkaran)',`L = π × ${v.diameter}`,'L lingkaran = '+num(Math.PI*v.diameter)+' mm; L input = '+num(v.length)+' mm');add('Clearance relatif satu sisi','cr = c/t × 100%',`cr = ${v.clearance}/${v.thickness} × 100%`,'cr = '+num(clearancePct)+' %');add('Gaya geser ideal','Fs = L t τs',`Fs = ${num(L)} × ${v.thickness} × ${v.shear}`,'Fs = '+num(Fs/1000)+' kN');add('Gaya desain','Fd = K Fs',`Fd = ${v.K} × ${num(Fs)}`,'Fd = '+num(Fd/1000)+' kN');add('Energi estimasi','E ≈ Fd × stroke',`E = ${num(Fd)} × ${v.stroke/1000}`,'E = '+num(energy)+' J');metrics=[['Clearance relatif',num(clearancePct)+' %'],['Gaya desain',num(Fd/1000)+' kN'],['Energi estimasi',num(energy)+' J']];rows=[['Parameter','Hasil'],['Panjang perimeter yang digunakan',num(L)+' mm'],['Clearance relatif',num(clearancePct)+' %'],['Gaya geser ideal',num(Fs/1000)+' kN'],['Gaya desain',num(Fd/1000)+' kN'],['Energi pendekatan',num(energy)+' J'],['Rasio burr/tebal',num(burrRatio,3)]];interpret=clearancePct<3?'Clearance relatif rendah; potensi gaya tinggi dan keausan tepi punch/die meningkat. Evaluasi burr dan kualitas permukaan.':clearancePct>12?'Clearance relatif tinggi; risiko rollover, burr, dan zona patah yang lebih besar perlu diperiksa.':'Clearance berada pada rentang menengah untuk latihan. Kesesuaian aktual harus ditetapkan berdasarkan material, tebal, dan rekomendasi tooling.';lastResult={bars:[clearancePct,Fd/1000,energy],labels:['Clearance (%)','Gaya (kN)','Energi (J)'],kind:'shear'};}
+if(c.module===3){let F=v.Kp*v.UTS*v.length*v.thickness**2/v.opening,thetaTarget=180-v.angle,thetaTool=thetaTarget/v.Ks,alphaTool=180-thetaTool,rmin=v.c*v.thickness,BA=(Math.PI*thetaTarget/180)*(v.Ri+v.Kf*v.thickness),OSSB=(v.Ri+v.thickness)*Math.tan((thetaTarget*Math.PI/180)/2),BD=2*OSSB-BA;add('Radius tekuk minimum','rmin = c t',`rmin = ${v.c} × ${v.thickness}`,'rmin = '+num(rmin)+' mm');add('Gaya V-bending estimasi','F = Kp (UTS L t²)/W',`F = ${v.Kp} × (${v.UTS}×${v.length}×${v.thickness}²)/${v.opening}`,'F = '+num(F/1000)+' kN');add('Sudut tekuk target','θtarget = 180° − αtarget',`θtarget = 180° − ${v.angle}`,'θtarget = '+num(thetaTarget)+'°');add('Kompensasi springback','θtool = θtarget/Ks',`θtool = ${num(thetaTarget)} / ${v.Ks}`,'θtool = '+num(thetaTool)+'°; αtool = '+num(alphaTool)+'°');add('Bend allowance','BA = θ(Ri + Kf t), θ dalam radian',`BA = ${num(thetaTarget*Math.PI/180,4)} × (${v.Ri}+${v.Kf}×${v.thickness})`,'BA = '+num(BA)+' mm');add('Bend deduction','BD = 2 OSSB − BA',`BD = 2×${num(OSSB)} − ${num(BA)}`,'BD = '+num(BD)+' mm');metrics=[['Gaya bending',num(F/1000)+' kN'],['Sudut tool',num(alphaTool)+'° bukaan'],['Bend allowance',num(BA)+' mm']];rows=[['Parameter','Hasil'],['r minimum',num(rmin)+' mm'],['Gaya V-bending',num(F/1000)+' kN'],['Sudut target',num(v.angle)+'° bukaan'],['Sudut bukaan saat dibebani',num(alphaTool)+'°'],['Bend allowance',num(BA)+' mm'],['Outside setback',num(OSSB)+' mm'],['Bend deduction',num(BD)+' mm']];interpret=alphaTool<v.angle?'Tooling perlu membentuk sudut bukaan lebih kecil (overbend) untuk mengimbangi springback. Pastikan faktor Ks diperoleh dari pengujian konfigurasi yang sama.':'Periksa definisi sudut dan Ks. Untuk springback normal, sudut tekuk akhir lebih kecil daripada sudut tekuk saat dibebani.';if(v.Ri<rmin)interpret+=' Radius dalam input lebih kecil daripada estimasi radius minimum; risiko retak sisi luar perlu diuji.';lastResult={bars:[F/1000,thetaTool,BA],labels:['Gaya (kN)','Sudut tekuk tool (°)','BA (mm)'],kind:'bend'};}
+if(c.module===4){let DR=v.blank/v.punch,area=Math.PI*v.punch*v.thickness,baseForce=Math.PI*v.punch*v.thickness*v.UTS*(Math.max(0,DR-0.7)),friction=v.mu*v.BHF,force=baseForce+friction,bhfRatio=v.BHF/(Math.PI*(v.blank**2-v.punch**2)/4),drawDepth=(v.blank-v.punch)/2;add('Drawing ratio','DR = Db/Dp',`DR = ${v.blank}/${v.punch}`,'DR = '+num(DR,3));add('Luas penampang dinding cup','A = π Dp t',`A = π × ${v.punch} × ${v.thickness}`,'A = '+num(area)+' mm²');add('Estimasi gaya punch sederhana','Fp ≈ π Dp t UTS (DR − 0,7)',`Fp ≈ π×${v.punch}×${v.thickness}×${v.UTS}×(${num(DR,3)}−0,7)`,'Fp ≈ '+num(baseForce/1000)+' kN');add('Kontribusi gesek holder (indikatif)','Fμ = μ BHF',`Fμ = ${v.mu} × ${v.BHF}`,'Fμ = '+num(friction/1000)+' kN');add('Gaya total pendekatan','Ftotal = Fp + Fμ',`Ftotal = ${num(baseForce)} + ${num(friction)}`,'Ftotal = '+num(force/1000)+' kN');add('Kedalaman geometris ideal','h ≈ (Db − Dp)/2',`h ≈ (${v.blank}−${v.punch})/2`,'h ≈ '+num(drawDepth)+' mm');metrics=[['Drawing ratio',num(DR,3)],['Gaya punch model',num(baseForce/1000)+' kN'],['Gaya total indikatif',num(force/1000)+' kN']];rows=[['Parameter','Hasil'],['Drawing ratio',num(DR,3)],['Luas dinding cup',num(area)+' mm²'],['Gaya punch model',num(baseForce/1000)+' kN'],['Kontribusi gesek',num(friction/1000)+' kN'],['Gaya total indikatif',num(force/1000)+' kN'],['Kedalaman ideal',num(drawDepth)+' mm'],['BHF per area annular (indikatif)',num(bhfRatio,3)+' N/mm²']];interpret=DR>2.2?'Drawing ratio tinggi untuk satu tahap; evaluasi drawability, blank size, lubrication, dan kemungkinan redrawing.':DR<1.5?'Drawing ratio relatif rendah pada model geometri ini; periksa apakah kasus masih mewakili kebutuhan produksi.':'Drawing ratio berada pada rentang latihan yang moderat. BHF perlu divalidasi: terlalu rendah berisiko wrinkling, terlalu tinggi meningkatkan gaya dan tearing.';lastResult={bars:[DR,baseForce/1000,v.BHF/1000],labels:['DR','Punch force (kN)','BHF (kN)'],kind:'draw'};}
+document.getElementById('steps').innerHTML=steps.map((s,i)=>`<div class="step"><b>Tahap ${i+1}. ${s.name}</b><span class="formula">${s.formula}</span><div class="small"><b>Substitusi:</b> ${s.sub}</div><div class="small"><b>Hasil tahap:</b> ${s.result}</div></div>`).join('');document.getElementById('metrics').innerHTML=metrics.map(m=>`<div class="metric"><span>${m[0]}</span><strong>${m[1]}</strong></div>`).join('');document.getElementById('resultTable').innerHTML='<table><thead><tr><th>Parameter</th><th>Hasil pengolahan</th></tr></thead><tbody>'+rows.slice(1).map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')+'</tbody></table>';document.getElementById('interpretation').textContent=interpret;document.getElementById('studentSummary').textContent=studentLine();drawChart(lastResult.bars,lastResult.labels);resetAnimation();playAnimation();playTone('run')}
+function drawChart(data,labels=[]){let c=document.getElementById('chart'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle='#fffdfa';ctx.fillRect(0,0,c.width,c.height);if(!data.length){ctx.fillStyle='#a8a29e';ctx.font='20px Arial';ctx.fillText('Grafik akan muncul setelah pengolahan data',30,55);return}let max=Math.max(...data.map(x=>Math.abs(x)),1),base=210,w=180,gap=100;data.forEach((x,i)=>{let h=Math.abs(x)/max*145,xx=70+i*(w+gap);ctx.fillStyle=['#f97316','#facc15','#dc2626'][i%3];ctx.fillRect(xx,base-h,w,h);ctx.fillStyle='#292524';ctx.font='17px Arial';ctx.fillText(num(x,2),xx,base-h-10);ctx.font='15px Arial';ctx.fillText(labels[i]||'',xx,base+27)});ctx.strokeStyle='#d6d3d1';ctx.beginPath();ctx.moveTo(35,base);ctx.lineTo(950,base);ctx.stroke()}
+function studentLine(){let n=document.getElementById('nim')?.value||'Belum diisi',a=document.getElementById('nama')?.value||'Belum diisi',j=document.getElementById('jurusan')?.value||'Belum diisi';return `NIM: ${n} | Nama: ${a} | Jurusan: ${j}`;}
+['nim','nama','jurusan'].forEach(id=>document.addEventListener('input',e=>{if(e.target.id===id)document.getElementById('studentSummary').textContent=studentLine()}));
+function playTone(type='run'){try{let AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;let ac=new AC(),o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);let now=ac.currentTime;o.type='sine';o.frequency.setValueAtTime(type==='run'?520:type==='click'?700:380,now);o.frequency.exponentialRampToValueAtTime(type==='run'?880:500,now+.18);g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.12,now+.025);g.gain.exponentialRampToValueAtTime(.0001,now+.25);o.start(now);o.stop(now+.27);setTimeout(()=>ac.close(),400)}catch(e){}}
+function drawScene(progress=0){let c=document.getElementById('simCanvas'),x=c.getContext('2d'),W=c.width,H=c.height;x.clearRect(0,0,W,H);x.fillStyle='#fffaf0';x.fillRect(0,0,W,H);x.fillStyle='#a8a29e';x.font='bold 20px Arial';x.fillText(modules[activeModule].name+' • conceptual process animation',28,35);let p=progress,mode=activeModule;
+if(mode===3){let y=160+Math.sin(p*Math.PI)*70;x.fillStyle='#64748b';x.fillRect(260,270,480,35);x.fillRect(300,220,35,50);x.fillRect(665,220,35,50);x.fillStyle='#f97316';x.beginPath();x.moveTo(450,75+y*.25);x.lineTo(550,75+y*.25);x.lineTo(525,150+y*.25);x.lineTo(475,150+y*.25);x.closePath();x.fill();x.fillStyle='#facc15';x.beginPath();x.moveTo(335,220);x.quadraticCurveTo(500,220+Math.sin(p*Math.PI)*55,665,220);x.lineTo(665,232);x.quadraticCurveTo(500,232+Math.sin(p*Math.PI)*55,335,232);x.fill();x.fillStyle='#dc2626';x.fillRect(487,220,26,Math.max(3,Math.sin(p*Math.PI)*45));x.fillStyle='#292524';x.font='16px Arial';x.fillText(p<.5?'Punch descending • plastic deformation':p<.85?'Load release • elastic recovery':'Final angle after springback',320,340)}
+else if(mode===2){x.fillStyle='#64748b';x.fillRect(280,265,440,35);x.fillStyle='#f97316';x.fillRect(475,65+120*p,50,125);x.fillStyle='#facc15';x.fillRect(310,250,380,14);x.fillStyle='#dc2626';x.fillRect(490,250,20,12);x.fillStyle='#292524';x.font='16px Arial';x.fillText('Punch penetration • fracture • separation',330,340)}
+else if(mode===4){x.fillStyle='#64748b';x.fillRect(280,270,440,30);x.fillRect(330,220,35,50);x.fillRect(635,220,35,50);x.fillStyle='#f97316';x.fillRect(465,65+95*p,70,110);x.fillStyle='#facc15';x.beginPath();x.moveTo(365,220);x.quadraticCurveTo(500,220+55*p,635,220);x.lineTo(635,233);x.quadraticCurveTo(500,233+55*p,365,233);x.fill();x.fillStyle='#dc2626';x.fillRect(485,220,30,12);x.fillStyle='#292524';x.font='16px Arial';x.fillText('Blank holder • punch draw • cup formation',330,340)}
+else if(mode===1){x.fillStyle='#64748b';x.fillRect(250,250,500,45);x.fillStyle='#facc15';x.fillRect(300,230,400,18);x.fillStyle='#f97316';x.beginPath();x.arc(500,220,35,0,Math.PI*2);x.fill();x.strokeStyle='#dc2626';x.lineWidth=5;x.beginPath();x.moveTo(360,220);x.lineTo(640,220);x.stroke();x.fillStyle='#292524';x.font='16px Arial';x.fillText('Sliding contact • friction force opposes motion',325,340);x.fillStyle='#dc2626';x.fillText('Friction',500+100*p,190)}
+else{x.fillStyle='#64748b';x.fillRect(260,270,480,30);x.fillStyle='#facc15';x.fillRect(330,245,340,18);x.fillStyle='#f97316';x.fillRect(470,80+100*p,60,100);x.fillStyle='#dc2626';x.fillRect(485,245,30,10);x.fillStyle='#292524';x.font='16px Arial';x.fillText('Thermal softening • plastic flow • forming load',325,340)}
+}
+function playAnimation(){if(animating)return;animating=true;let last=0;function frame(ts){if(!animating)return;if(!last)last=ts;let dt=(ts-last)/2500*Number(document.getElementById('speed').value);last=ts;animProgress+=dt;if(animProgress>=1){animProgress=0;animating=false}drawScene(animProgress);if(animating)animFrame=requestAnimationFrame(frame)}animFrame=requestAnimationFrame(frame)}
+function pauseAnimation(){animating=false;if(animFrame)cancelAnimationFrame(animFrame)}
+function resetAnimation(){pauseAnimation();animProgress=0;drawScene(0)}
+async function recordSimulation(){
+ const canvas=document.getElementById('simCanvas');
+ if(!canvas.captureStream || !window.MediaRecorder){alert('Perekaman video tidak didukung browser ini. Gunakan Chrome/Edge versi terbaru.');return}
+ pauseAnimation();animProgress=0;drawScene(0);
+ const stream=canvas.captureStream(30);let chunks=[];
+ let recorder;try{recorder=new MediaRecorder(stream,{mimeType:'video/webm'});}catch(e){recorder=new MediaRecorder(stream)}
+ recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ recorder.onstop=()=>{let blob=new Blob(chunks,{type:'video/webm'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`Simulasi_Case_${String(cases[activeCase].id).padStart(2,'0')}.webm`;a.click();URL.revokeObjectURL(url);stream.getTracks().forEach(t=>t.stop())};
+ recorder.start();playTone('run');playAnimation();setTimeout(()=>{pauseAnimation();recorder.stop()},5000);
+}
+function resetInputs(){renderAll()}
+function safeName(s){return (s||'').trim().replace(/[\\/:*?"<>|]/g,'_').replace(/\s+/g,'_').replace(/_+/g,'_').slice(0,70)||'Belum_diisi'}
+async function exportPDF(){let nim=safeName(document.getElementById('nim').value),nama=safeName(document.getElementById('nama').value),jur=safeName(document.getElementById('jurusan').value);let filename=`${nim}_${nama}_${jur}_Sheet_Metal_Forming_Lab.pdf`;document.title=filename.replace(/\.pdf$/,'');document.getElementById('studentSummary').textContent=studentLine()+' | File: '+filename;pauseAnimation();try{if(window.jspdf&&window.html2canvas){let {jsPDF}=window.jspdf;let node=document.querySelector('.content');let canvas=await html2canvas(node,{scale:1.5,backgroundColor:'#ffffff',useCORS:true});let img=canvas.toDataURL('image/jpeg',.92),pdf=new jsPDF('p','mm','a4');let pw=210,ph=297,iw=pw,ih=canvas.height*pw/canvas.width;let pos=0;while(pos<ih){if(pos>0)pdf.addPage();pdf.addImage(img,'JPEG',0,-pos,iw,ih);pos+=ph}pdf.save(filename);playTone('click')}else{window.print()}}catch(e){alert('Ekspor otomatis tidak tersedia. Gunakan Print > Save as PDF. Nama dokumen telah diatur berdasarkan identitas.');window.print()}}
+createCases();renderAll();drawScene(0);
+</script>
+</body></html>
